@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR & Barcode Generator</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>OCR & Barcode Generator</h1>
+
+        <div class="card">
+
+            <h2>OCR Tool</h2>
+
+            <form action="/ocr" method="POST" enctype="multipart/form-data">
+
+                <label for="image">Upload Image</label>
+                <input type="file" name="image" id="image" title="Select an image file for text extraction" required>
+
+                <button type="submit">
+                    Extract Text
+                </button>
+
+            </form>
+
+            {% if extracted_text %}
+
+            <h3>Extracted Text</h3>
+
+            <textarea rows="12" title="Extracted text from the uploaded image"
+                placeholder="Extracted text will appear here">
+
+{{ extracted_text }}
+
+</textarea>
+
+            {% endif %}
+
+        </div>
+
+        <div class="card">
+
+            <h2>Bulk Code39 Barcode Generator</h2>
+
+            <form action="/generate_barcodes" method="POST">
+
+                <textarea name="barcode_data" rows="10" placeholder="ABC001&#10;ABC002&#10;ABC003"
+                    required>{{ barcode_data if barcode_data else '' }}</textarea>
+
+                <br>
+
+                <button type="submit">
+                    Generate Barcodes
+                </button>
+
+            </form>
+
+            {% if barcode_files %}
+
+            <h3>Generated Barcodes</h3>
+
+            <div class="barcode-container">
+
+                {% for file in barcode_files %}
+
+                <div class="barcode-card">
+
+                    <img src="/generated/{{ file }}" alt="{{ file }}">
+
+                    <p>{{ file }}</p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
