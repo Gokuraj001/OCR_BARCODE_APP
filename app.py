@@ -1,3 +1,5 @@
+from fileinput import filename
+
 from flask import (
     Flask,
     render_template,
@@ -9,7 +11,7 @@ import os
 from pdf2image import convert_from_path
 import pytesseract
 from PIL import Image
-
+from werkzeug.utils import secure_filename
 from barcode import Code39
 from barcode.writer import ImageWriter
 
@@ -43,6 +45,24 @@ os.makedirs(GENERATED_FOLDER, exist_ok=True)
 # HOME PAGE
 # =========================
 
+ALLOWED_EXTENSIONS = {
+    "png",
+    "jpg",
+    "jpeg",
+    "pdf"
+}
+
+def allowed_file(filename):
+    return (
+        "." in filename and
+        filename.rsplit(".", 1)[1].lower()
+        in ALLOWED_EXTENSIONS
+    )
+
+
+
+
+
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -64,14 +84,27 @@ def ocr():
         )
 
     if uploaded_file.filename == "":
-        return render_template(
-            "index.html",
-            extracted_text="No file selected."
-        )
+        if not allowed_file(
+            uploaded_file.filename
+        ):
+            return render_template(
+                "index.html",
+                extracted_text=(
+                    "Only PDF, PNG, JPG and JPEG files are allowed."
+                )
+            )
+        # return render_template(
+        #     "index.html",
+        #     extracted_text="No file selected."
+        # )
+
+    filename = secure_filename(
+    uploaded_file.filename
+    )
 
     file_path = os.path.join(
         app.config["UPLOAD_FOLDER"],
-        uploaded_file.filename
+        filename
     )
 
     uploaded_file.save(file_path)
@@ -84,7 +117,7 @@ def ocr():
         if uploaded_file.filename.lower().endswith(".pdf"):
 
             pages = convert_from_path(
-                file_path,
+                file_path
                 # poppler_path=POPPLER_PATH
             )
 
