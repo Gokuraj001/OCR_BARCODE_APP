@@ -32,7 +32,7 @@ app.config["GENERATED_FOLDER"] = GENERATED_FOLDER
 # )
 
 # Poppler Path
-POPPLER_PATH = r"C:\poppler-25.12.0\Library\bin"
+# POPPLER_PATH = r"C:\poppler-25.12.0\Library\bin"
 
 # Create folders if missing
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -85,7 +85,7 @@ def ocr():
 
             pages = convert_from_path(
                 file_path,
-                poppler_path=POPPLER_PATH
+                # poppler_path=POPPLER_PATH
             )
 
             for page in pages:
